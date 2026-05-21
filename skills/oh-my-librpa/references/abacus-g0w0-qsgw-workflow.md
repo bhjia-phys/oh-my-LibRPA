@@ -202,11 +202,27 @@ without refreshing PyATB data. Run one outer iteration at a time:
    `librpa.d/qsgw_checkpoints/iter_<i>/H0_GW_spin_...bin`.
 2. Use the exported `hrs*_nao_qsgw_iter_<i>.csr` files to regenerate the
    full-MP-grid PyATB/head-wing inputs.
-3. Launch the next LibRPA call with `qsgw_restart = t`,
+3. Fold original ABACUS `S(R)` and `r(R)` onto the exported HR MP grid before
+   running PyATB, then validate that the folded `S(k)` is positive definite.
+4. Launch the next LibRPA call with `qsgw_restart = t`,
    `qsgw_restart_iteration = i`, and `max_iter = i + 1`.
-4. Stop when the log reports `Converged after N iterations`, or when the
+5. Stop when the log reports `Converged after N iterations`, or when the
    campaign cap is reached. Use 20 iterations as the current conservative cap
    for MgO-style convergence tests unless the user asks for a different limit.
+
+Do not truncate the original ABACUS `S(R)`/`r(R)` support to the QSGW H(R)
+R-list. On MgO k444/k555/k666 this drops nonzero overlap blocks, makes
+`S(k)` non-positive, and can create huge PyATB high-energy bands before LibRPA
+fails with a parser error. Use the shipped folding helper in the refresh
+command:
+
+```bash
+python scripts/fold_abacus_srr_to_hr_rgrid.py \
+  --hr OUT.ABACUS/hrs1_nao.csr \
+  --srs OUT.ABACUS_scf/srs1_nao.csr --out-srs OUT.ABACUS/srs1_nao.csr \
+  --rr OUT.ABACUS_scf/rr.csr --out-rr OUT.ABACUS/rr.csr \
+  --validate-overlap --report qsgw_fold_srr_report.json
+```
 
 Use `templates/abacus-librpa-gw/template/run_qsgw_headwing_refresh_loop.sh`
 as the generic continuation skeleton. It still requires a material-specific

@@ -28,6 +28,8 @@ Use this rule when improving OML:
 - Scientific route contracts go in `references/*.md`.
 - User-readable explanations go in `docs/guide/*.md`.
 - Reusable checks go in `scripts/` and must be covered by `self_test.sh`.
+- QSGW head-wing refresh must use `scripts/fold_abacus_srr_to_hr_rgrid.py`
+  to fold ABACUS `S(R)`/`r(R)` onto the exported HR MP grid before PyATB.
 - Input skeletons go in `templates/`.
 - Short recurring judgment rules go in `rules/cards/`.
 - PP/NAO/ABFS selections go in `assets/` plus

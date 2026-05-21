@@ -139,8 +139,23 @@ completed iteration i
   -> verify checkpoint iter_i
   -> verify hrs*_nao_qsgw_iter_i.csr
   -> regenerate PyATB/head-wing data from the HR export
+  -> fold ABACUS S(R)/r(R) onto the HR MP grid and validate S(k)
   -> write librpa.in with qsgw_restart_iteration = i and max_iter = i + 1
   -> submit the next LibRPA call
+```
+
+When rebuilding the refresh input, never truncate original ABACUS `S(R)` or
+`r(R)` to the exported H(R) R-list and zero-fill missing blocks. Coarse grids
+such as 4x4x4, 5x5x5, and 6x6x6 can drop nonzero real-space overlap blocks;
+that can make the folded `S(k)` non-positive and corrupt PyATB eigenvectors.
+Fold the source blocks modulo the target MP grid instead:
+
+```bash
+python scripts/fold_abacus_srr_to_hr_rgrid.py \
+  --hr OUT.ABACUS/hrs1_nao.csr \
+  --srs OUT.ABACUS_scf/srs1_nao.csr --out-srs OUT.ABACUS/srs1_nao.csr \
+  --rr OUT.ABACUS_scf/rr.csr --out-rr OUT.ABACUS/rr.csr \
+  --validate-overlap --report qsgw_fold_srr_report.json
 ```
 
 The template script is:

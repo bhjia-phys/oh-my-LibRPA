@@ -67,6 +67,8 @@ for path in \
   "$installed_root/registry/host-profiles/generic-hpc-example.env" \
   "$installed_root/docs/guide/abacus-librpa-g0w0-qsgw.md" \
   "$installed_root/docs/guide/fhi-aims-librpa-qsgw.md" \
+  "$installed_root/scripts/fold_abacus_srr_to_hr_rgrid.py" \
+  "$installed_root/tests/test_fold_abacus_srr_to_hr_rgrid.py" \
   "$workspace/skills/oh-my-librpa/references/abacus-g0w0-qsgw-workflow.md" \
   "$workspace/skills/oh-my-librpa/references/paper-dataset-material-workflow.md" \
   "$installed_root/templates/abacus-librpa-gw/minimal/INPUT_scf.template" \
@@ -114,6 +116,7 @@ for script in \
   "$installed_root/update.sh" \
   "$installed_root/scripts/check_consistency.sh" \
   "$installed_root/scripts/check_slurm_resources.sh" \
+  "$installed_root/scripts/fold_abacus_srr_to_hr_rgrid.py" \
   "$installed_root/scripts/build_camg2n2_abfs_ladder.py" \
   "$installed_root/scripts/generate_gaussian_aux_orb.py" \
   "$installed_root/scripts/intake_preflight.sh" \
@@ -125,6 +128,7 @@ for script in \
   "$installed_root/scripts/run_rpa_workflow.sh" \
   "$installed_root/scripts/self_test.sh" \
   "$installed_root/scripts/trim_abfs_channels.py" \
+  "$installed_root/tests/test_fold_abacus_srr_to_hr_rgrid.py" \
   "$installed_root/scripts/workflow_common.sh"; do
   if [[ -f "$script" ]]; then
     pass "Found script: $script"
@@ -263,6 +267,12 @@ if "$installed_root/scripts/intake_preflight.sh" "$case_qsgw" --mode auto --syst
   pass 'intake_preflight.sh infers qsgw_band0 as a GW-family task'
 else
   fail 'intake_preflight.sh did not infer qsgw_band0 as a GW-family task'
+fi
+
+if python3 "$installed_root/tests/test_fold_abacus_srr_to_hr_rgrid.py" >/dev/null 2>&1; then
+  pass 'fold_abacus_srr_to_hr_rgrid.py folds nonzero S(R)/r(R) blocks and validates S(k)'
+else
+  fail 'fold_abacus_srr_to_hr_rgrid.py regression test failed'
 fi
 
 case_resource="$tmp_dir/resource-case"

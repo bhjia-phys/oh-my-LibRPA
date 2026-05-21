@@ -68,6 +68,18 @@ max_iter = i + 1
 Between those calls, regenerate PyATB/head-wing inputs from
 `hrs*_nao_qsgw_iter_<i>.csr`.
 
+During that refresh, fold the original ABACUS `S(R)` and `r(R)` onto the
+exported HR MP grid. Do not truncate them to the H(R) R-list. The safe helper
+is:
+
+```bash
+python scripts/fold_abacus_srr_to_hr_rgrid.py \
+  --hr OUT.ABACUS/hrs1_nao.csr \
+  --srs OUT.ABACUS_scf/srs1_nao.csr --out-srs OUT.ABACUS/srs1_nao.csr \
+  --rr OUT.ABACUS_scf/rr.csr --out-rr OUT.ABACUS/rr.csr \
+  --validate-overlap --report qsgw_fold_srr_report.json
+```
+
 Use the shipped template:
 
 - `templates/abacus-librpa-gw/template/run_qsgw_headwing_refresh_loop.sh`

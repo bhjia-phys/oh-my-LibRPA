@@ -214,7 +214,7 @@ copy_dir_contents "$source_dir/skills" "$skills_target"
 
 say "$action_word rulebook assets into $assets_target"
 mkdir -p "$assets_target"
-for dir in rules templates references docs scripts registry examples; do
+for dir in rules templates references docs scripts registry examples tests; do
   if [[ -d "$source_dir/$dir" ]]; then
     copy_dir_contents "$source_dir/$dir" "$assets_target/$dir"
   fi

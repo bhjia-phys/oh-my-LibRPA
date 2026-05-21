@@ -36,6 +36,7 @@ Common optional environment:
   qsgw_start_iteration=<integer>
   qsgw_base_librpa_input=librpa.qsgw_band0.in
   qsgw_output_dir=librpa.d
+  qsgw_validate_headwing_refresh_cmd=<optional post-refresh validation command>
   libri_mpi_ranks=<integer>
   omp_threads=<integer>
 
@@ -66,6 +67,7 @@ qsgw_restart_dir="${qsgw_restart_dir:-$qsgw_output_dir/qsgw_checkpoints/}"
 qsgw_iteration_records_dir="${qsgw_iteration_records_dir:-qsgw_iteration_records}"
 qsgw_refresh_stamps_dir="${qsgw_refresh_stamps_dir:-qsgw_refresh_stamps}"
 qsgw_refresh_headwing_cmd="${qsgw_refresh_headwing_cmd:-}"
+qsgw_validate_headwing_refresh_cmd="${qsgw_validate_headwing_refresh_cmd:-}"
 allow_local_qsgw_refresh_loop="${allow_local_qsgw_refresh_loop:-0}"
 
 export OMP_NUM_THREADS="$omp_threads"
@@ -194,6 +196,10 @@ refresh_headwing_from_iteration() {
 
   echo "Refreshing PyATB/head-wing from QSGW HR iteration $completed_iter"
   bash -lc "$qsgw_refresh_headwing_cmd"
+  if [[ -n "$qsgw_validate_headwing_refresh_cmd" ]]; then
+    echo "Validating refreshed PyATB/head-wing input for iteration $completed_iter"
+    bash -lc "$qsgw_validate_headwing_refresh_cmd"
+  fi
   require_dir pyatb_librpa_df
   require_file pyatb_librpa_df/band_out
   require_glob 'pyatb_librpa_df/KS_eigenvector_*.dat'

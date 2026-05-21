@@ -65,6 +65,9 @@ For the validated ABACUS -> PyATB -> LibRPA QSGW route:
   `qsgw_band0_cut_shift_ha`, and `qsgw_band0_update_hartree` must be explicit.
 - Head-wing-refresh QSGW should run one outer iteration at a time:
   checkpoint -> HR export -> PyATB/head-wing refresh -> LibRPA restart.
+- Refresh inputs must fold, not truncate, ABACUS `S(R)` and `r(R)` onto the
+  exported HR MP grid. Use `scripts/fold_abacus_srr_to_hr_rgrid.py` and keep
+  its `S(k)` validation report with the iteration record.
 - The reusable continuation skeleton is
   `templates/abacus-librpa-gw/template/run_qsgw_headwing_refresh_loop.sh`.
 - Occupied bands must be inferred from the current material, not hard-coded
